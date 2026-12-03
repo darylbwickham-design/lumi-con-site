@@ -76,6 +76,23 @@ dialog input,dialog select{width:100%;padding:8px;font-size:1rem;font-weight:400
 .dialog-actions{margin-top:20px;justify-content:flex-end}#remove{margin-right:auto;color:#8c3634}
 #notice{background:#fff3d7;padding:12px;border-radius:8px;margin-bottom:12px}
 #carry{margin:0 0 14px;font-size:.9rem;color:var(--muted)}
+#search-label{display:grid;gap:6px;margin:16px 0;font-weight:600;font-size:.92rem}
+#bill-search{width:100%;padding:8px 12px}
+.bill-group{border-top:1px solid var(--line)}
+.bill-group summary{display:flex;align-items:center;gap:8px;padding:14px 2px;cursor:pointer;list-style:none}
+.bill-group summary::-webkit-details-marker{display:none}
+.bill-group summary:before{content:"+";font-weight:600;color:var(--green);width:1em}
+.bill-group[open] summary:before{content:"−"}
+.subtotal{margin-left:auto;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bill-group>.entry-note{background:#eef4ee;padding:10px 12px;margin-bottom:5px;border-radius:5px}
+.bill-row{display:flex;border-bottom:1px solid var(--line);align-items:center;gap:8px}
+.bill-row .entry{min-width:0}
+.suggestion{width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-weight:450;padding:9px 4px}
+.add-bill,.split-button{color:var(--green);white-space:nowrap;font-size:.88rem}
+.split-line{border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:8px 12px}
+.split-line label{margin:4px 0}.split-line button{margin-top:3px;font-size:.85rem;min-height:34px}
+#split-totals,#overlap-note{margin-top:10px}#overlap-note{background:#fff3d7;padding:8px}
+.guide-link{margin-top:16px;padding-top:12px;border-top:1px solid #c6d6c9}
 @media(max-width:480px){.actions{display:grid;grid-template-columns:1fr auto}.month-label{grid-column:1/-1}.actions .month-label input{width:100%;max-width:none}.actions button{min-height:44px}}
 #print-report,[hidden]{display:none!important}
 @media(max-width:920px){.titlebar{align-items:flex-start;flex-direction:column}.dashboard,.workspace{grid-template-columns:minmax(0,1.2fr) minmax(250px,1fr)}.breakdown-body{gap:12px}.ring{flex-basis:100px}.metrics{gap:18px}}

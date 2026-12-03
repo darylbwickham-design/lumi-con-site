@@ -6,22 +6,15 @@ const money = cents => formatMoney.format(cents / 100);
 const source = "https://www.bls.gov/regions/midwest/data/consumerexpenditures_selectedareas_table.htm";
 const groups = {
   Home: "#326c59", Transport: "#cd864e", Food: "#9aba82", Health: "#668ba2",
-  Lifestyle: "#9c77a3", Other: "#9a8b73", Savings: "#5d739a", Debt: "#a65f63"
+  Lifestyle: "#9c77a3", Other: "#9a8b73", Savings: "#5d739a", Debt: "#a65f63",
+  Utilities: "#468680", "Children & care": "#a0667d", Education: "#7176a0",
+  Pets: "#aa8558", "Work & taxes": "#697d52"
 };
 const periods = {
   monthly: ["Monthly", 12], weekly: ["Weekly", 52], biweekly: ["Every two weeks", 26],
-  semimonthly: ["Twice a month", 24], quarterly: ["Quarterly", 4], annually: ["Yearly", 1]
+  semimonthly: ["Twice a month", 24], bimonthly: ["Every two months", 6], quarterly: ["Quarterly", 4],
+  semiannually: ["Twice a year", 2], annually: ["Yearly", 1], once: ["This month only", 12]
 };
-// Annual Detroit means from the BLS 2023–24 Consumer Expenditure Surveys.
-// Keep non-overlapping categories. Payroll-funded pensions and insurance are excluded.
-const annual = [
-  ["Housing & household costs", "Home", 22649 - 4560], ["Utilities & fuels", "Home", 4560],
-  ["Transportation", "Transport", 12503], ["Groceries", "Food", 5815],
-  ["Dining out", "Food", 3250], ["Healthcare", "Health", 5542],
-  ["Entertainment & reading", "Lifestyle", 3311 + 45], ["Clothing & personal care", "Lifestyle", 1801 + 969],
-  ["Education", "Other", 1375], ["Gifts & contributions", "Other", 1612],
-  ["Alcohol & tobacco", "Other", 666 + 597], ["Miscellaneous", "Other", 1262]
-];
 const prefix = "lumicon.budget.v1.";
 const now = new Date();
 let month = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
@@ -30,13 +23,13 @@ let editId = null;
 const memory = new Map();
 let savingAvailable = true;
 let plan;
+const expandedGroups = new Set(["Utilities"]);
+let splitItem;
 const monthly = entry => Math.round(entry.cents * periods[entry.frequency][1] / 12);
 const total = entries => entries.reduce((sum, item) => sum + monthly(item), 0);
 const periodName = () => new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date(month + "-15T12:00:00"));
 function starter() {
-  return { incomes: [], expenses: annual.map(([name, group, amount], i) => ({
-    id: "starter-" + i, name, group, cents: Math.round(amount * 100 / 12), frequency: "monthly"
-  })) };
+  return { incomes: [], expenses: [] };
 }
 function loadPlan(key = month) {
   let data;
@@ -85,9 +78,73 @@ function dot(color) {
   marker.style.setProperty("--swatch",color);
   return marker;
 }
+function isBundle(item) {
+  return item.id.startsWith("starter-") && Object.hasOwn(bundledEstimates,item.name);
+}
+function billGroup(item) {
+  return isBundle(item) && !item.selectedGroup ? bundledEstimates[item.name] : item.group;
+}
+function entryRow(item) {
+  const expense = section === "expenses";
+  const entry = node("button",undefined,"row entry");
+  entry.dataset.id = item.id;
+  const value = money(monthly(item));
+  entry.setAttribute("aria-label","Edit " + item.name + ", " + value + " monthly");
+  const label = node("span",item.name,"entry-text");
+  label.append(node("small",terms(item)));
+  entry.append(dot(expense ? groups[billGroup(item)] : "#326c59"),label,node("span",value,"value"));
+  entry.onclick = () => openEditor(item);
+  const row = node("div",undefined,"bill-row");
+  row.append(entry);
+  if (expense && (isBundle(item) || item.name === "Combined utility bill")) {
+    const split = node("button","Itemize","split-button");
+    split.setAttribute("aria-label","Itemize " + item.name);
+    split.onclick = () => openSplit(item);
+    row.append(split);
+  }
+  return row;
+}
+function showBills() {
+  const list = $("entries");
+  const query = $("bill-search").value.trim().toLowerCase();
+  let found = false;
+  for (const [group,guide] of Object.entries(expenseCatalog)) {
+    const saved = plan.expenses.filter(item => billGroup(item) === group);
+    const names = new Set(saved.map(item => item.name.toLowerCase()));
+    const groupMatch = group.toLowerCase().includes(query);
+    const matches = name => groupMatch || name.toLowerCase().includes(query);
+    const existing = saved.filter(item => matches(item.name));
+    const suggested = guide.bills.filter(name => !names.has(name.toLowerCase()) && matches(name));
+    if (!existing.length && !suggested.length) continue;
+    found = true;
+    const details = node("details",undefined,"bill-group");
+    details.open = Boolean(query) || expandedGroups.has(group);
+    details.ontoggle = () => {
+      if (!query && details.isConnected) {
+        if (details.open) expandedGroups.add(group); else expandedGroups.delete(group);
+      }
+    };
+    const header = node("summary");
+    header.append(node("strong",group),node("span",saved.length ? money(total(saved)) : "Add amounts","subtotal"));
+    details.append(header,node("p",guide.hint,"entry-note"));
+    for (const item of existing) details.append(entryRow(item));
+    for (const name of suggested) {
+      const button = node("button",undefined,"row suggestion");
+      button.setAttribute("aria-label","Add " + name);
+      button.append(node("span",name),node("span","+ Add","add-bill"));
+      button.onclick = () => openEditor(undefined,{name,group});
+      details.append(button);
+    }
+    list.append(details);
+  }
+  if (!found) list.append(node("p","No matching bills. Use Add custom expense to enter your own.","empty"));
+}
 function renderBreakdown(spending) {
   const sums = {};
-  for (const item of plan.expenses) sums[item.group] = (sums[item.group] || 0) + monthly(item);
+  for (const item of plan.expenses) {
+    const group = billGroup(item);
+    sums[group] = (sums[group] || 0) + monthly(item);
+  }
   const ordered = Object.entries(sums).filter(([,value]) => value > 0).sort((a,b) => b[1] - a[1]);
   const parts = ordered.slice(0,4);
   if (ordered.length > 4) parts.push(["Remaining",ordered.slice(4).reduce((sum,part) => sum + part[1],0)]);
@@ -122,7 +179,8 @@ function render() {
     $("balance-note").append(addIncome, " to see your balance.");
   } else {
     $("balance-note").textContent = balance < 0 ? "Expenses exceed your take-home income." :
-      balance === 0 ? "Every dollar of income is allocated." : "Available after your planned spending.";
+      !plan.expenses.length ? "Add your bills to see how much is available." :
+      balance === 0 ? "Every dollar of income is allocated." : "Available after the expenses entered so far.";
   }
   $("income-total").textContent = money(income);
   $("expense-total").textContent = money(spending);
@@ -130,54 +188,57 @@ function render() {
   const expenses = section === "expenses";
   $("expenses").setAttribute("aria-pressed", String(expenses));
   $("incomes").setAttribute("aria-pressed", String(!expenses));
-  $("add").textContent = expenses ? "+ Add expense" : "+ Add income";
-  $("entries-note").textContent = expenses ? "Starting amounts use Detroit-area averages. Select an entry to adjust it." :
+  $("add").textContent = expenses ? "Add custom expense" : "+ Add income";
+  $("entries-note").textContent = expenses ? "Open a category and add the bills you pay. Choose the amount and how often you pay it." :
     "Enter take-home pay, benefits and other income after deductions.";
+  $("search-label").hidden = !expenses;
   const list = $("entries");
   list.replaceChildren();
-  for (const item of plan[section]) {
-    const entry = node("button",undefined,"row entry");
-    const value = money(monthly(item));
-    entry.setAttribute("aria-label","Edit " + item.name + ", " + value + " monthly");
-    const label = node("span",item.name,"entry-text");
-    label.append(node("small",(expenses ? item.group + " · " : "") + terms(item)));
-    entry.append(dot(expenses ? groups[item.group] : "#326c59"),label,node("span",value,"value"),node("span","›","edit-mark"));
-    entry.onclick = () => openEditor(item);
-    const li = node("li"); li.append(entry); list.append(li);
-  }
-  if (!plan[section].length) list.append(node("li",expenses ? "No expenses entered." : "No income entered yet.","empty"));
+  if (expenses) showBills();
+  else if (plan.incomes.length) list.append(...plan.incomes.map(entryRow));
+  else list.append(node("p","No income entered yet.","empty"));
   $("storage").textContent = savingAvailable ? "Budgets are saved in this browser." : "Storage unavailable. Download a PDF to keep a copy.";
   makePrintReport();
 }
 function terms(item) { return item.frequency === "monthly" ? "Monthly" : money(item.cents) + " · " + periods[item.frequency][0]; }
-function openEditor(item) {
+function overlapNote() {
+  const group = $("group").value;
+  const existing = plan.expenses.filter(e => billGroup(e) === group && (isBundle(e) || e.name === "Combined utility bill"));
+  const show = section === "expenses" && editId === null && existing.length > 0;
+  $("overlap-note").hidden = !show;
+  if (show) $("overlap-note").textContent = "Already budgeted here: " + existing.map(e => e.name + " (" + money(monthly(e)) + ")").join(", ") +
+    ". If this bill is included, cancel and use Itemize on the existing amount. Saving here adds a separate expense.";
+}
+function openEditor(item,preset) {
   editId = item?.id ?? null;
   const type = section === "expenses" ? "expense" : "income";
   $("edit-title").textContent = (item ? "Edit " : "Add ") + type;
-  $("name").value = item?.name ?? "";
+  $("name").value = item?.name ?? preset?.name ?? "";
   $("group-label").hidden = section === "incomes";
-  $("group").value = item?.group ?? "Other";
+  $("group").value = item && section === "expenses" ? billGroup(item) : preset?.group ?? "Other";
   $("amount").value = item ? (item.cents / 100).toFixed(2) : "";
   $("frequency").value = item?.frequency ?? "monthly";
   $("remove").hidden = !item;
   $("remove").textContent = "Delete";
+  overlapNote();
   updateConversion();
   $("editor").showModal();
-  $("name").focus();
+  (preset ? $("amount") : $("name")).focus();
 }
 function updateConversion() {
   const amount = $("amount").valueAsNumber;
+  const frequency = $("frequency").value;
   $("conversion").textContent = Number.isFinite(amount) && amount >= 0 ?
-    money(monthly({cents: Math.round(amount * 100), frequency: $("frequency").value})) + " per month on average." : "";
+    money(monthly({cents: Math.round(amount * 100), frequency})) + (frequency === "once" ? " in this month only." : " per month on average.") : "";
 }
 function closeEditor() {
   $("editor").close();
-  $("add").focus();
 }
 function updateEntry(remove) {
   const latest = loadPlan();
   const rows = latest[section];
   const index = rows.findIndex(e => e.id === editId);
+  let focusId;
   if (editId !== null && index < 0) {
     plan = latest; closeEditor(); render(); notice("That entry was removed in another tab."); return;
   }
@@ -186,19 +247,87 @@ function updateEntry(remove) {
     const entry = { id: editId ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-"), name: $("name").value.trim(),
       group: section === "expenses" ? $("group").value : "Income",
       cents: Math.round($("amount").valueAsNumber * 100), frequency: $("frequency").value };
+    if (index >= 0 && isBundle(rows[index])) entry.selectedGroup = true;
     if (index < 0) rows.push(entry); else rows[index] = entry;
+    if (section === "expenses") expandedGroups.add(billGroup(entry));
+    focusId = entry.id;
   }
   plan = latest;
   closeEditor(); persist();
+  const target = [...$("entries").querySelectorAll("button.entry")].find(button => button.dataset.id === focusId);
+  (target || $("add")).focus({preventScroll:true});
 }
-const reportNote = "Starting expenses use 2023–24 Detroit metro household averages (U.S. Bureau of Labor Statistics). Personal insurance and pension deductions are excluded from starting amounts.";
+function splitTotal() {
+  let amount = 0;
+  for (const row of $("split-lines").children) {
+    amount += monthly({cents:Math.round((row.querySelector('[name="amount"]').valueAsNumber || 0) * 100),
+      frequency:row.querySelector("select").value});
+  }
+  $("split-totals").textContent = "Current entry " + money(monthly(splitItem)) + " per month · Replacement bills " + money(amount) + " per month.";
+}
+function addSplitLine() {
+  const row = node("fieldset",undefined,"split-line");
+  const name = node("input"), amount = node("input"), frequency = node("select");
+  name.name = "name"; name.required = true; name.maxLength = 80;
+  name.setAttribute("list","split-names"); name.placeholder = "Choose or type a bill";
+  amount.name = "amount"; amount.type = "number"; amount.min = 0; amount.max = 999999999;
+  amount.step = "0.01"; amount.required = true; amount.inputMode = "decimal";
+  for (const [key,[label]] of Object.entries(periods)) frequency.add(new Option(label,key));
+  const fields = node("div",undefined,"form-pair");
+  for (const [caption,input,parent] of [["Bill name",name,row],["Amount in USD",amount,fields],["Frequency",frequency,fields]]) {
+    const label = node("label",caption); label.append(input); parent.append(label);
+  }
+  row.append(fields);
+  const remove = node("button","Remove line");
+  remove.type = "button";
+  remove.onclick = () => {
+    row.remove();
+    if (!$("split-lines").children.length) addSplitLine();
+    splitTotal();
+  };
+  row.append(remove); $("split-lines").append(row); name.focus();
+}
+function openSplit(item) {
+  splitItem = {...item};
+  $("split-note").textContent = "Replace “" + item.name + "” with the bills it covers. Enter each amount you want to keep. Saving removes the old entry and uses the new total for this month.";
+  $("split-names").replaceChildren(...expenseCatalog[billGroup(item)].bills.map(name => new Option(name,name)));
+  $("split-lines").replaceChildren();
+  $("split-dialog").showModal(); addSplitLine(); splitTotal();
+}
+function saveSplit(event) {
+  event.preventDefault();
+  const latest = loadPlan();
+  const index = latest.expenses.findIndex(e => e.id === splitItem.id);
+  if (index < 0 || JSON.stringify(latest.expenses[index]) !== JSON.stringify(splitItem)) {
+    $("split-dialog").close(); plan = latest; render();
+    notice("This entry changed in another tab. Review it before itemizing."); return;
+  }
+  const group = billGroup(splitItem);
+  const items = [];
+  for (const row of $("split-lines").children) {
+    const field = row.querySelector('[name="name"]');
+    const name = field.value.trim();
+    if (!name) { field.setCustomValidity("Enter a bill name."); field.reportValidity(); return; }
+    items.push({id:Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-"),name,group,
+      cents:Math.round(row.querySelector('[name="amount"]').valueAsNumber * 100),frequency:row.querySelector("select").value});
+  }
+  latest.expenses.splice(index,1,...items);
+  plan = latest; expandedGroups.add(group); $("split-dialog").close(); persist();
+}
+const reportNote = "Monthly amounts reflect the entries in this budget. Older budgets may include Detroit metro estimates from the 2023–24 U.S. Bureau of Labor Statistics survey.";
 function reportSummary() {
   const income = total(plan.incomes), expenses = total(plan.expenses);
   return [["Take-home income",money(income)],["Monthly expenses",money(expenses)],
     ["Balance after expenses",plan.incomes.length ? money(income - expenses) : "Income needed"]];
 }
 function reportSections() {
-  return [["Income",plan.incomes],["Expenses",plan.expenses]].map(([title,items]) => ({
+  const sections = [["Income",plan.incomes]];
+  for (const group of Object.keys(expenseCatalog)) {
+    const items = plan.expenses.filter(e => billGroup(e) === group);
+    if (items.length) sections.push([group + " · " + money(total(items)),items]);
+  }
+  if (!plan.expenses.length) sections.push(["Expenses",[]]);
+  return sections.map(([title,items]) => ({
     title, rows: items.map(e => [e.name,terms(e),money(monthly(e))])
   }));
 }
@@ -261,15 +390,22 @@ $("month").value = month;
 $("copy-month").onclick = () => {
   if (hasSaved(month)) { plan = loadPlan(); render(); return; }
   const previous = loadPlan(previousMonth());
-  plan = { incomes: previous.incomes.map(e => ({...e})), expenses: previous.expenses.map(e => ({...e})) };
+  const recurring = items => items.filter(e => e.frequency !== "once").map(e => ({...e}));
+  plan = { incomes: recurring(previous.incomes), expenses: recurring(previous.expenses) };
   persist();
 };
 $("month").onchange = () => {
   if (!/^\d{4}-\d{2}$/.test($("month").value)) { $("month").value = month; return; }
-  month = $("month").value; plan = loadPlan(); render();
+  month = $("month").value; $("bill-search").value = ""; plan = loadPlan(); render();
 };
 for (const id of ["incomes","expenses"]) $(id).onclick = () => { section = id; render(); };
 $("add").onclick = () => openEditor();
+$("bill-search").oninput = () => { $("entries").replaceChildren(); showBills(); };
+$("group").onchange = overlapNote;
+$("another-line").onclick = addSplitLine;
+$("split-lines").oninput = event => { event.target.setCustomValidity(""); splitTotal(); };
+$("split-form").onsubmit = saveSplit;
+$("cancel-split").onclick = () => $("split-dialog").close();
 $("form").onsubmit = event => {
   event.preventDefault();
   if (!$("name").value.trim()) { $("name").setCustomValidity("Enter a name."); $("name").reportValidity(); return; }
@@ -285,6 +421,6 @@ $("remove").onclick = () => {
 $("cancel").onclick = closeEditor;
 $("print").onclick = () => window.print();
 $("pdf").onclick = downloadPdf;
-window.addEventListener("storage", event => { if (event.key === prefix + month && !$("editor").open) { plan = loadPlan(); render(); } });
+window.addEventListener("storage", event => { if (event.key === prefix + month && !$("editor").open && !$("split-dialog").open) { plan = loadPlan(); render(); } });
 plan = loadPlan();
 render();

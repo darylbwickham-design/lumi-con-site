@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#103e38">
   <meta name="description" content="Plan monthly take-home income and household expenses with Detroit-area benchmarks. Save a PDF or print your monthly budget.">
   <title>Monthly budget planner · LumiCon</title>
-  <link rel="stylesheet" href="./planner.css">
-  <script src="./planner.js" defer></script>
+  <link rel="stylesheet" href="./planner.css?v=2">
+  <script src="./expenses.js" defer></script>
+  <script src="./planner.js?v=2" defer></script>
 </head>
 <body>
   <header class="mast"><div class="wrap mast-inner">
@@ -20,7 +21,7 @@
       <div class="actions"><label class="month-label">Budget month<input type="month" id="month" required></label>
         <button id="pdf" class="primary">Download PDF</button><button id="print">Print</button></div></div>
     <p id="notice" role="status" hidden></p>
-    <p id="carry" hidden><button id="copy-month"></button> <span>Start this month with your previous entries.</span></p>
+    <p id="carry" hidden><button id="copy-month"></button> <span>Bring over recurring income and expenses.</span></p>
     <div class="dashboard">
       <section class="summary"><div class="summary-inner"><p class="kicker period"></p>
         <h2 id="balance-label">Left after expenses</h2><div id="balance" class="big-money"></div>
@@ -33,25 +34,34 @@
     <div class="workspace">
       <section class="ledger card"><div class="ledger-head"><h2>Budget entries</h2><button id="add" class="primary">+ Add expense</button></div>
         <div class="switch" role="group" aria-label="Entry type"><button id="expenses" aria-pressed="true">Expenses</button><button id="incomes" aria-pressed="false">Income</button></div>
-        <p id="entries-note" class="entry-note"></p><div class="row labels"><span>Entry</span><span>Monthly amount</span></div><ul id="entries"></ul>
+        <p id="entries-note" class="entry-note"></p>
+        <label id="search-label">Find an expense<input id="bill-search" type="search" placeholder="Try water, snow removal or childcare"></label>
+        <div id="entries"></div>
       </section>
       <aside class="reference card"><p class="kicker">Regional reference</p><h2>Detroit metro</h2><p>Average monthly household spending</p>
         <dl><div><dt>Detroit area</dt><dd>$6,024.75</dd></div><div><dt>United States</dt><dd>$6,492.25</dd></div></dl>
         <p>Detroit-area households averaged 2.2 people and $8,638.50 in monthly income before taxes.</p>
-        <details><summary>About the starting amounts</summary><p>New months start with 2023–24 Detroit-Warren-Dearborn household averages divided by 12. Housing includes shelter and household purchases. Utilities are listed separately.</p>
-        <p>The starter leaves out the survey’s personal insurance and pensions category, which includes Social Security. Add any contributions you pay from take-home income. Adjust healthcare and other costs for deductions already taken from your paycheck.</p>
-        <p>Add childcare, debt payments or savings transfers as separate entries if they apply to you.</p></details>
-        <a href="https://www.bls.gov/regions/midwest/data/consumerexpenditures_selectedareas_table.htm">U.S. Bureau of Labor Statistics, 2023–24</a></aside>
+        <details><summary>Compare monthly costs</summary><p>Detroit-Warren-Dearborn household averages for 2023–24 include $380 for utilities, fuels and public services, $484.58 for groceries and $1,041.92 for transportation. Each figure is an annual survey average divided by 12.</p>
+        <p>Your bills may differ with household size, city, season and what your rent includes. Only entries you save count toward a new budget. Older budgets can also contain the previous starter estimates.</p></details>
+        <a href="https://www.bls.gov/regions/midwest/data/consumerexpenditures_selectedareas_table.htm">U.S. Bureau of Labor Statistics, 2023–24</a>
+        <div class="guide-link"><a href="./first-budget-guide.pdf">First budget guide &amp; printable bill checklist (PDF)</a></div></aside>
     </div>
     <footer><span>LumiCon · Budget planner</span><span id="storage">Budgets are saved in this browser.</span></footer>
   </main>
   <dialog id="editor" aria-labelledby="edit-title"><form id="form"><h2 id="edit-title"></h2>
     <label>Entry name<input id="name" maxlength="80" required></label>
     <label id="group-label">Category<select id="group"></select></label>
+    <p id="overlap-note" class="entry-note" hidden></p>
     <div class="form-pair"><label>Amount in USD<input type="number" id="amount" inputmode="decimal" min="0" max="999999999" step="0.01" required></label>
       <label>Frequency<select id="frequency"></select></label></div>
     <p id="conversion" class="entry-note"></p>
     <div class="dialog-actions"><button type="button" id="remove">Delete</button><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save entry</button></div>
+  </form></dialog>
+  <dialog id="split-dialog" aria-labelledby="split-title"><form id="split-form">
+    <h2 id="split-title">Itemize an expense</h2><p id="split-note" class="entry-note"></p>
+    <datalist id="split-names"></datalist><div id="split-lines"></div><button type="button" id="another-line">+ Another bill</button>
+    <p id="split-totals" class="entry-note" aria-live="polite"></p>
+    <div class="dialog-actions"><button type="button" id="cancel-split">Cancel</button><button type="submit" class="primary">Replace with bills</button></div>
   </form></dialog>
   <article id="print-report"></article>
 </body>
