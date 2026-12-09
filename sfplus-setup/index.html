@@ -35,7 +35,7 @@
         <h1 id="title">Satisfactory Plus Setup</h1>
         <p class="lede">Install SF+ on Steam build 517554 with the pinned mod set, a separate save folder, and a desktop shortcut.</p>
         <div class="hero-actions">
-          <a class="button primary" href="SFPlus-Setup-Windows.zip" download>Download for Windows (.zip)</a>
+          <a class="button primary" href="SFPlus-Setup-Windows.zip?v=2.0.0" download>Download for Windows (.zip)</a>
         </div>
         <p class="fl-platform">Windows 10 or 11 (64-bit) · Steam account that owns Satisfactory</p>
       </div>
@@ -50,11 +50,11 @@
         </li>
         <li>
           <h3>Choose an install folder</h3>
-          <p>Pick an install folder and choose whether to include Factory Live and copy your saves. Click <strong>Copy</strong> beside the Steam command, then <strong>Install SF+</strong>.</p>
+          <p>Choose an empty folder for a new install. To upgrade a copy made with this installer, close the game and choose its existing setup folder (the one containing <code>Game</code> and <code>UserData</code>). Leave <strong>Include Factory Live 2.0.0</strong> checked for stream redeems.</p>
         </li>
         <li>
-          <h3>Start the Steam download</h3>
-          <p>If Steam opens its Console tab, paste the command and press Enter. Setup takes over when Steam says <strong>Depot download complete</strong>. Allow about 60 GB if the Steam download and separate install share a drive.</p>
+          <h3>Install SF+</h3>
+          <p>Click <strong>Copy</strong> beside the Steam command, then <strong>Install SF+</strong>. For a fresh download, paste the command in the Steam Console when it opens and press Enter. Allow about 60 GB on a single drive. An existing setup install reuses its game files.</p>
         </li>
         <li>
           <h3>Launch Satisfactory Plus</h3>
@@ -63,10 +63,20 @@
       </ol>
     </section>
 
+    <section class="fl-section" id="lumia">
+      <h2>Connect your Lumia redeems</h2>
+      <ol class="fl-steps">
+        <li><h3>Load a save as host</h3><p>The bridge starts automatically when your world is ready.</p></li>
+        <li><h3>Enable Satisfactory Integration</h3><p>In Lumia Stream on the same PC, open <strong>Settings → Plugins → Installed → Install Manually</strong>. Select the <code>.lumiaplugin</code> file from the extracted setup ZIP and enable the plugin. If you already have version 2.0.3 enabled, keep it.</p></li>
+        <li><h3>Choose your rewards</h3><p>Keep <strong>Use file target</strong> selected. Import the bundled rewards you want and skip any you already use. Open <strong>Commands → Twitch Points → Sync with Twitch</strong> to make the Channel Point rewards available on your channel.</p></li>
+      </ol>
+      <p>The plugin includes 18 Channel Point rewards, four chat commands and two Bits rewards. Chaos is a stress test. Large waves can freeze or crash the game.</p>
+    </section>
+
     <section class="fl-section">
       <h2>Included versions</h2>
       <p>Satisfactory Plus <strong>2026.3.489</strong>, Satisfactory Mod Loader <strong>3.12.0</strong>, Infinite Zoop <strong>1.11.2</strong>, RoadMaker <strong>1.4.0</strong>, and the pinned libraries they need.</p>
-      <p>Optional Factory Live <strong>0.9.8</strong> for build 517554 adds stream integrations.</p>
+      <p>The ZIP includes <strong>Factory Live 2.0.0 for Steam CL 517554</strong> and the <strong>Satisfactory Integration 2.0.3</strong> Lumia plugin.</p>
       <p class="fl-note">The pinned versions match the working manual SF+ installation. A full Steam download and first launch through the installer are pending verification.</p>
     </section>
   </main>
