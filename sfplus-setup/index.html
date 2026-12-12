@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Satisfactory Plus Setup for Windows | LumiCon</title>
-  <meta name="description" content="Install Satisfactory Plus on Windows with Steam build 517554, pinned mods, and a dedicated desktop shortcut.">
+  <meta name="description" content="Set up Satisfactory Plus on Steam build 517554 with the Windows installer or follow the manual guide with direct mod downloads.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lumi-con.com/sfplus-setup/">
   <meta property="og:title" content="Satisfactory Plus Setup for Windows">
@@ -13,7 +13,15 @@
   <link rel="canonical" href="https://lumi-con.com/sfplus-setup/">
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="../factory-live/guide.css">
-  <style>.fl-hero { margin-bottom: 16px; }</style>
+  <style>
+    .fl-hero { margin-bottom: 16px; }
+    .sfplus-manual-steps { grid-template-columns: minmax(0, 1fr); }
+    .sfplus-manual-steps .fl-table { margin-top: 0; }
+    .sfplus-manual-steps .fl-table td code { white-space: normal; overflow-wrap: anywhere; }
+    #copy-feedback { margin-bottom: 0; }
+    #copy-feedback:empty { margin: 0; }
+  </style>
+  <script src="../factory-live/guide.js" defer></script>
 </head>
 <body>
   <a class="fl-skip" href="#sfplus-setup">Skip to setup</a>
@@ -33,17 +41,19 @@
     <section class="fl-hero fl-hero-single" aria-labelledby="title">
       <div>
         <h1 id="title">Satisfactory Plus Setup</h1>
-        <p class="lede">Install SF+ on Steam build 517554 with the pinned mod set, a separate save folder, and a desktop shortcut.</p>
+        <p class="lede">Set up Satisfactory Plus on Steam build 517554 with the Windows installer or follow the manual guide below.</p>
         <div class="hero-actions">
           <a class="button primary" href="SFPlus-Setup-Windows.zip?v=1.0.2" download>Download for Windows (.zip)</a>
-          <a class="button secondary" href="https://github.com/darylbwickham-design/sfplus-setup">Source code and manual setup</a>
+          <a class="button secondary" href="#manual-setup">Manual setup</a>
+          <a class="button secondary" href="https://github.com/darylbwickham-design/sfplus-setup">Source code on GitHub</a>
         </div>
         <p class="fl-platform">Windows 10 or 11 (64-bit) · Steam account that owns Satisfactory</p>
       </div>
     </section>
 
     <section class="fl-section" id="install">
-      <h2>Get started</h2>
+      <h2>Use the installer</h2>
+      <p>The EXE downloads and installs the required Windows mods for you.</p>
       <ol class="fl-steps">
         <li>
           <h3>Open the installer</h3>
@@ -64,11 +74,70 @@
       </ol>
     </section>
 
+    <section class="fl-section" id="manual-setup" aria-labelledby="manual-title">
+      <h2 id="manual-title">Set up manually</h2>
+      <ol class="fl-steps sfplus-manual-steps" role="list">
+        <li>
+          <h3>Download Steam build 517554</h3>
+          <p>Sign in to Steam with the account that owns Satisfactory. Press <kbd>Win</kbd> + <kbd>R</kbd>, enter <code>steam://open/console</code>, then paste this command into the Steam Console and press Enter.</p>
+          <div class="fl-command">
+            <pre><code id="steam-depot-command">download_depot 526870 526871 1619268426364904509</code></pre>
+            <button type="button" data-copy="steam-depot-command" aria-label="Copy Steam download command" hidden>Copy</button>
+          </div>
+        </li>
+        <li>
+          <h3>Make a separate game folder</h3>
+          <p>When Steam reports <strong>Depot download complete</strong>, open the folder Steam printed. Copy its contents to a new folder such as <code>D:\SFPlus-517554\Game</code>. In that folder, next to <code>FactoryGameSteam.exe</code>, create <code>steam_appid.txt</code> with <code>526870</code> as its only line.</p>
+        </li>
+        <li>
+          <h3>Download and install the 17 required mods</h3>
+          <p>These are the exact Windows versions the installer uses with build 517554. Inside your <code>Game\FactoryGame</code> folder, extract each ZIP into the folder shown below. Put each mod’s <code>.uplugin</code> file directly inside its folder. For example, SML goes in <code>Game\FactoryGame\Mods\SML\SML.uplugin</code>.</p>
+          <div class="fl-table">
+            <table aria-label="Required Windows mod downloads">
+              <thead><tr><th scope="col">Mod</th><th scope="col">Windows ZIP</th><th scope="col">Folder under <code>Game\FactoryGame</code></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Satisfactory Mod Loader</th><td><a href="https://api.ficsit.app/v1/version/74YqQBq2KJKN77/Windows/download">3.12.0</a></td><td><code>Mods\SML</code></td></tr>
+                <tr><th scope="row">Satisfactory Plus</th><td><a href="https://api.ficsit.app/v1/version/3DyxKZ3vWEZaEE/Windows/download">2026.3.489</a></td><td><code>Mods\GameFeatures\SatisfactoryPlus</code></td></tr>
+                <tr><th scope="row">Infinite Zoop</th><td><a href="https://api.ficsit.app/v1/version/7AKJPojez3bKZG/Windows/download">1.11.2</a></td><td><code>Mods\GameFeatures\InfiniteZoop</code></td></tr>
+                <tr><th scope="row">RoadMaker</th><td><a href="https://api.ficsit.app/v1/version/QkY7ZQw1FajY3/Windows/download">1.4.0</a></td><td><code>Mods\RoadMaker</code></td></tr>
+                <tr><th scope="row">AB Fluid Extras</th><td><a href="https://api.ficsit.app/v1/version/7iWb1CNJ8p42iA/Windows/download">1.0.13</a></td><td><code>Mods\GameFeatures\AB_FluidExtras</code></td></tr>
+                <tr><th scope="row">Ficsit Farming</th><td><a href="https://api.ficsit.app/v1/version/4Rf66ZED2v5gUx/Windows/download">2026.3.18</a></td><td><code>Mods\GameFeatures\FicsitFarming</code></td></tr>
+                <tr><th scope="row">KAPI</th><td><a href="https://api.ficsit.app/v1/version/FDm4nwQCnKRG1m/Windows/download">2026.3.506</a></td><td><code>Mods\GameFeatures\KAPI</code></td></tr>
+                <tr><th scope="row">KBFL</th><td><a href="https://api.ficsit.app/v1/version/6vr4MSDHzP5Jox/Windows/download">2026.4.661</a></td><td><code>Mods\GameFeatures\KBFL</code></td></tr>
+                <tr><th scope="row">KDataForge</th><td><a href="https://api.ficsit.app/v1/version/C9227PaMKhjhS/Windows/download">2026.4.582</a></td><td><code>Mods\GameFeatures\KDataForge</code></td></tr>
+                <tr><th scope="row">KLib</th><td><a href="https://api.ficsit.app/v1/version/Dm6sUuTJ7jB1EJ/Windows/download">2026.3.512</a></td><td><code>Mods\GameFeatures\KLib</code></td></tr>
+                <tr><th scope="row">KPatchwork</th><td><a href="https://api.ficsit.app/v1/version/BSqjd4HaP7Kgba/Windows/download">2026.4.97</a></td><td><code>Mods\KPatchwork</code></td></tr>
+                <tr><th scope="row">KPrivateCodeLib</th><td><a href="https://api.ficsit.app/v1/version/3gSvP6RmVkzWrc/Windows/download">2026.3.514</a></td><td><code>Mods\GameFeatures\KPrivateCodeLib</code></td></tr>
+                <tr><th scope="row">KUI</th><td><a href="https://api.ficsit.app/v1/version/2h8WyUhzKkSQGE/Windows/download">2026.3.511</a></td><td><code>Mods\GameFeatures\KUI</code></td></tr>
+                <tr><th scope="row">ModularUI</th><td><a href="https://api.ficsit.app/v1/version/CWJVtuHPFDbCbf/Windows/download">2026.3.8</a></td><td><code>Mods\ModularUI</code></td></tr>
+                <tr><th scope="row">Refined Power</th><td><a href="https://api.ficsit.app/v1/version/2nuT4dBuzEnPFH/Windows/download">2026.3.28</a></td><td><code>Mods\GameFeatures\RefinedPower</code></td></tr>
+                <tr><th scope="row">RefinedRDApi</th><td><a href="https://api.ficsit.app/v1/version/6SPi6hZeMo4WMW/Windows/download">2026.3.12</a></td><td><code>Mods\RefinedRDApi</code></td></tr>
+                <tr><th scope="row">RefinedRDLib</th><td><a href="https://api.ficsit.app/v1/version/8QRpQTdk6Rymxh/Windows/download">2026.3.44</a></td><td><code>Mods\RefinedRDLib</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </li>
+        <li>
+          <h3>Add stream integrations (optional)</h3>
+          <p>Download <a href="https://github.com/darylbwickham-design/sfplus-setup/releases/download/factory-live-2.0.0-517554/FactoryLive_2.0.0_Steam-517554.zip">Factory Live 2.0.0 for build 517554</a>. Extract the <code>FactoryLive</code> folder into <code>Game\FactoryGame\Mods</code>. After launching the game, follow the <a href="#lumia">Lumia setup below</a>.</p>
+        </li>
+        <li>
+          <h3>Create the desktop shortcut</h3>
+          <p>Right-click the desktop and select <strong>New → Shortcut</strong>. Use the target below, replacing the example paths with your own. In the shortcut’s properties, set <strong>Start in</strong> to your <code>Game</code> folder. Keep Steam running when you launch the shortcut.</p>
+          <div class="fl-command">
+            <pre><code id="sfplus-shortcut">"D:\SFPlus-517554\Game\FactoryGameSteam.exe" -UserDir="D:\SFPlus-517554\UserData"</code></pre>
+            <button type="button" data-copy="sfplus-shortcut" aria-label="Copy example shortcut target" hidden>Copy</button>
+          </div>
+        </li>
+      </ol>
+      <p id="copy-feedback" role="status"></p>
+    </section>
+
     <section class="fl-section" id="lumia">
       <h2>Connect your Lumia redeems</h2>
       <ol class="fl-steps">
         <li><h3>Load a save as host</h3><p>The bridge starts automatically when your world is ready.</p></li>
-        <li><h3>Enable Satisfactory Integration</h3><p>In Lumia Stream on the same PC, open <strong>Settings → Plugins → Installed → Install Manually</strong>. Select the <code>.lumiaplugin</code> file from the extracted setup ZIP and enable the plugin. If you already have version 2.0.3 enabled, keep it.</p></li>
+        <li><h3>Enable Satisfactory Integration</h3><p>In Lumia Stream on the same PC, open <strong>Settings → Plugins → Installed → Install Manually</strong>. Select the <code>.lumiaplugin</code> file from the <a href="SFPlus-Setup-Windows.zip?v=1.0.2" download>setup ZIP</a> and enable the plugin. If you already have version 2.0.3 enabled, keep it.</p></li>
         <li><h3>Choose your rewards</h3><p>Keep <strong>Use file target</strong> selected. Import the bundled rewards you want and skip any you already use. Open <strong>Commands → Twitch Points → Sync with Twitch</strong> to make the Channel Point rewards available on your channel.</p></li>
       </ol>
       <p>The plugin includes 18 Channel Point rewards, four chat commands and two Bits rewards. Chaos is a stress test. Large waves can freeze or crash the game.</p>
