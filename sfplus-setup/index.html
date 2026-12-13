@@ -43,17 +43,17 @@
         <h1 id="title">Satisfactory Plus Setup</h1>
         <p class="lede">Set up Satisfactory Plus on Steam build 517554 with the Windows installer or follow the manual guide below.</p>
         <div class="hero-actions">
-          <a class="button primary" href="SFPlus-Setup-Windows.zip?v=1.0.2" download>Download for Windows (.zip)</a>
+          <a class="button primary" href="SFPlus-Setup-Windows.zip?v=1.0.3" download>Download for Windows (.zip)</a>
           <a class="button secondary" href="#manual-setup">Manual setup</a>
           <a class="button secondary" href="https://github.com/darylbwickham-design/sfplus-setup">Source code on GitHub</a>
         </div>
-        <p class="fl-platform">Windows 10 or 11 (64-bit) · Steam account that owns Satisfactory</p>
+        <p class="fl-platform">Setup 1.0.3 · Windows 10 or 11 (64-bit) · Steam account that owns Satisfactory</p>
       </div>
     </section>
 
     <section class="fl-section" id="install">
       <h2>Use the installer</h2>
-      <p>The EXE downloads and installs the required Windows mods for you.</p>
+      <p>Setup downloads the 17 matching mods for you. Run it again in the same folder to repair a previous installation.</p>
       <ol class="fl-steps">
         <li>
           <h3>Open the installer</h3>
@@ -74,6 +74,13 @@
       </ol>
     </section>
 
+    <section class="fl-section" id="repair" aria-labelledby="repair-title">
+      <h2 id="repair-title">Fix a failed installation</h2>
+      <p><strong>Missing or damaged mods?</strong> Close SF+ and run Setup again. Choose the folder containing <code>Game</code> and <code>UserData</code>, select the same edition and click <strong>Install SF+</strong>. Setup restores missing or changed mod files and backs up replaced files in <code>.setup</code>. This works for copies installed with SFPlus Setup.</p>
+      <p><strong>A download failed?</strong> Find the mod named in the error in the <a href="#mod-downloads">download table</a>. Put its ZIP in <code>ModDownloads</code> beside <code>SFPlus-Setup.exe</code>. Leave the ZIP unopened and retry.</p>
+      <p><strong>Steam finished but Setup is still waiting?</strong> Click <strong>Cancel</strong> in Setup. Choose <strong>Use a game copy you already downloaded</strong>, select the folder Steam printed, then click <strong>Install SF+</strong>.</p>
+    </section>
+
     <section class="fl-section" id="manual-setup" aria-labelledby="manual-title">
       <h2 id="manual-title">Set up manually</h2>
       <ol class="fl-steps sfplus-manual-steps" role="list">
@@ -90,7 +97,7 @@
           <p>When Steam reports <strong>Depot download complete</strong>, open the folder Steam printed. Copy its contents to a new folder such as <code>D:\SFPlus-517554\Game</code>. In that folder, next to <code>FactoryGameSteam.exe</code>, create <code>steam_appid.txt</code> with <code>526870</code> as its only line.</p>
         </li>
         <li>
-          <h3>Download and install the 17 required mods</h3>
+          <h3 id="mod-downloads">Download and install the 17 required mods</h3>
           <p>These are the exact Windows versions the installer uses with build 517554. Inside your <code>Game\FactoryGame</code> folder, extract each ZIP into the folder shown below. Put each mod’s <code>.uplugin</code> file directly inside its folder. For example, SML goes in <code>Game\FactoryGame\Mods\SML\SML.uplugin</code>.</p>
           <div class="fl-table">
             <table aria-label="Required Windows mod downloads">
@@ -137,7 +144,7 @@
       <h2>Connect your Lumia redeems</h2>
       <ol class="fl-steps">
         <li><h3>Load a save as host</h3><p>The bridge starts automatically when your world is ready.</p></li>
-        <li><h3>Enable Satisfactory Integration</h3><p>In Lumia Stream on the same PC, open <strong>Settings → Plugins → Installed → Install Manually</strong>. Select the <code>.lumiaplugin</code> file from the <a href="SFPlus-Setup-Windows.zip?v=1.0.2" download>setup ZIP</a> and enable the plugin. If you already have version 2.0.3 enabled, keep it.</p></li>
+        <li><h3>Enable Satisfactory Integration</h3><p>In Lumia Stream on the same PC, open <strong>Settings → Plugins → Installed → Install Manually</strong>. Select the <code>.lumiaplugin</code> file from the <a href="SFPlus-Setup-Windows.zip?v=1.0.3" download>setup ZIP</a> and enable the plugin. If you already have version 2.0.3 enabled, keep it.</p></li>
         <li><h3>Choose your rewards</h3><p>Keep <strong>Use file target</strong> selected. Import the bundled rewards you want and skip any you already use. Open <strong>Commands → Twitch Points → Sync with Twitch</strong> to make the Channel Point rewards available on your channel.</p></li>
       </ol>
       <p>The plugin includes 18 Channel Point rewards, four chat commands and two Bits rewards. Chaos is a stress test. Large waves can freeze or crash the game.</p>
