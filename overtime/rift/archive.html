@@ -6,7 +6,7 @@ const key=new URLSearchParams(location.search).get('model'),main=document.queryS
 document.querySelector('select').value='archive.html?model='+key
 if(key!=='launcher')location.replace('archive.html?model=launcher')
 {
- const T=await import('./three.module.js'),M=await import('./studies.mjs'),scene=new T.Scene,cam=new T.PerspectiveCamera(39,1,.1,3000),renderer=new T.WebGLRenderer({antialias:true,alpha:true}),c=renderer.domElement
+ const T=await import('./three.module.js'),M=await import('./studies.js'),scene=new T.Scene,cam=new T.PerspectiveCamera(39,1,.1,3000),renderer=new T.WebGLRenderer({antialias:true,alpha:true}),c=renderer.domElement
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));main.append(c)
  scene.add(new T.HemisphereLight(0xe4f2ff,0xffd8bd,2))
  for(const x of [-1,1]){let l=new T.DirectionalLight(x>0?0xffe0b6:0xb5e3ff,3);l.position.set(x*3,4,x*2);scene.add(l)}
@@ -51,4 +51,5 @@ if(key!=='launcher')location.replace('archive.html?model=launcher')
  requestAnimationFrame(draw)
 }
 </script>
+
 
