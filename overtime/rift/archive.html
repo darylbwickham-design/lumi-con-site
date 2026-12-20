@@ -1,28 +1,24 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Overtime · Rift archive</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Overtime · Build 01</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#10171e;color:#ecf3fa;font:14px system-ui}header,footer{display:flex;align-items:center;gap:12px;padding:14px 3vw;background:#121921;flex-wrap:wrap}header b{color:#ffac53;letter-spacing:2px}button,select{font:inherit;color:inherit;border:1px solid #48535f;background:#202c36;padding:8px;border-radius:5px;cursor:pointer}button:hover,.on{background:#ffad52;color:#121921}main{background:radial-gradient(#536171,#202933);text-align:center}canvas,video{width:100%;height:72vh;display:block;touch-action:none}img{width:min(100%,1080px);display:block;margin:auto}input{flex:1;accent-color:#ffad52}small{margin-left:auto;color:#c6d4df}h2{padding:24px;margin:0}</style>
-<header><b>OVERTIME</b><select id="edition" aria-label="Switch Rift Studio preview" onchange="location.href=this.value"><optgroup label="Unreal builds"><option value="./">8.2.1 · Lance V</option><option value="?lance=4">Lance IV</option><option value="?lance=3">Lance III</option><option value="?lance=2">Lance II</option><option value="?lance=1">Lance I</option></optgroup><optgroup label="Concepts"><option value="studio-iii.html">Articulated Lance</option><option value="studio-i.html?model=vault">Vault</option><option value="studio-i.html?model=tidal">Tidal</option><option value="studio-i.html?model=vector">Vector</option><option value="studio-ii.html?model=foundry">Foundry</option><option value="studio-ii.html?model=helix">Helix</option><option value="studio-ii.html?model=lance">Lance</option></optgroup><optgroup label="Compare and mix"><option value="studio-i.html">Studio I</option><option value="studio-ii.html">Studio II</option></optgroup><optgroup label="Early studies"><option value="archive.html?model=launcher">Original launcher</option><option value="archive.html?model=induction">Induction column</option><option value="archive.html?model=reel">Induction · game footage</option><option value="archive.html?model=art">Concept plates</option></optgroup></select><small id="hint"></small></header><main></main><footer></footer>
+<header><b>OVERTIME</b><select id="edition" aria-label="Switch Rift Studio preview" onchange="location.href=this.value+(this.value.includes('?')?'&':'?')+'v=13'"><option value="archive.html?model=launcher">Build 01</option><option value="studio-i.html?model=vault">Build 02</option><option value="studio-i.html?model=tidal">Build 03</option><option value="studio-i.html?model=vector">Build 04</option><option value="studio-ii.html?model=foundry">Build 05</option><option value="studio-ii.html?model=helix">Build 06</option><option value="studio-ii.html?model=lance">Build 07</option><option value="studio-iii.html">Build 08</option><option value="index.html?lance=1">Build 09</option><option value="index.html?lance=2">Build 10</option><option value="index.html?lance=3">Build 11</option><option value="index.html?lance=4">Build 12</option><option value="index.html?lance=5">Build 13 · Latest</option><optgroup label="Compare"><option value="studio-i.html">Builds 02–04</option><option value="studio-ii.html">Builds 05–07</option></optgroup></select><small id="hint"></small></header><main></main><footer></footer>
 <script type=module>
 const key=new URLSearchParams(location.search).get('model'),main=document.querySelector('main'),bar=document.querySelector('footer'),hint=document.querySelector('small')
 document.querySelector('select').value='archive.html?model='+key
-if(key==='art'){
- for(const [title,files] of [['Ground to orbit',['01-Ground','02-Vertical','03-Orbital']],['Induction core',[1,2,3].map(i=>'B'+i+'-Induction-Core')],['Interferometer',[1,2,3].map(i=>'C'+i+'-Interferometer')]])main.insertAdjacentHTML('beforeend','<h2>'+title+'</h2>'+files.map(x=>'<img loading=lazy alt="'+x+'" src="'+x+'.png">').join(''))
-}else if(key==='reel'){
- hint.textContent='In-game capture · Aperture → Alignment'
- main.innerHTML='<video controls playsinline src="induction.mp4"></video>'
-}else{
- const T=await import('./three.module.js'),M=await import('./studies.mjs'),B=key==='induction',scene=new T.Scene,cam=new T.PerspectiveCamera(39,1,.1,3000),renderer=new T.WebGLRenderer({antialias:true,alpha:true}),c=renderer.domElement
+if(key!=='launcher')location.replace('archive.html?model=launcher')
+{
+ const T=await import('./three.module.js'),M=await import('./studies.mjs'),scene=new T.Scene,cam=new T.PerspectiveCamera(39,1,.1,3000),renderer=new T.WebGLRenderer({antialias:true,alpha:true}),c=renderer.domElement
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));main.append(c)
  scene.add(new T.HemisphereLight(0xe4f2ff,0xffd8bd,2))
  for(const x of [-1,1]){let l=new T.DirectionalLight(x>0?0xffe0b6:0xb5e3ff,3);l.position.set(x*3,4,x*2);scene.add(l)}
  let stage,root,tracks,mid,radius,yaw=.65,pitch=.34,zoom=1,run=false,stamp,dirty=true
- const first=B?5:0
+ const first=0
  for(let i=first;i<=8;i++){let b=document.createElement('button');b.textContent=M.spec.stages[i][0];b.onclick=()=>load(i);bar.append(b)}
  const btn=document.createElement('button'),slide=document.createElement('input')
  slide.type='range';slide.step='any';slide.max=1000;bar.append(btn,slide)
  function load(i){
  if(root){scene.remove(root);root.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}
  stage=i;run=false;zoom=1
- const model=(B?M.induction:M.fabricate)(T,M.spec,i,'B')
+ const model=M.fabricate(T,M.spec,i)
  root=model.root;scene.add(root);tracks=model.tracks||model.poses
  const box=new T.Box3().setFromObject(root);mid=box.getCenter(new T.Vector3);radius=box.getSize(new T.Vector3)
  hint.textContent=M.spec.stages[i][1]+' · Drag to orbit · Scroll to zoom · Page ↑ / ↓'
@@ -33,12 +29,12 @@ if(key==='art'){
  let t=+slide.value/1000
  for(const {g,key,values,clip} of tracks){
  const a=values.map((v,i)=>Array.isArray(v)?v:[i/(values.length-1),v])
- const u=clip==='fire'?Math.max(0,(t-.8)*5):B&&clip==='tier'?Math.min(1,t/.8):t
+ const u=clip==='fire'?Math.max(0,(t-.8)*5):t
  let j=a.findIndex(x=>x[0]>=u);if(j<0)j=a.length-1
  const [x,v]=a[Math.max(0,j-1)],[y,w]=a[j],f=y===x?1:Math.max(0,Math.min(1,(u-x)/(y-x))),n=v+(w-v)*f*f*(3-2*f)
  if(key==='scale')g.scale.setScalar(n);else if(key.length===1)g.rotation[key]=n;else g.position[key.at(-1).toLowerCase()]=n
  }
- btn.textContent=run?'Pause':B?'Play assembly':'Play mechanism';dirty=true
+ btn.textContent=run?'Pause':'Play mechanism';dirty=true
  }
  btn.onclick=()=>{if(slide.value==1000)slide.value=0;run=!run;stamp=performance.now();pose()}
  slide.oninput=()=>{run=false;pose()}
@@ -48,7 +44,7 @@ if(key==='art'){
  c.onwheel=e=>{e.preventDefault();zoom=Math.max(.08,Math.min(4,zoom*Math.exp(e.deltaY*.001)));dirty=true}
  onresize=()=>{cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix();renderer.setSize(c.clientWidth,c.clientHeight,false);dirty=true}
  onresize();load(8)
- function draw(now){requestAnimationFrame(draw);if(run){slide.value=+slide.value+(now-stamp)/10;stamp=now;if(slide.value==1000)run=false;pose()}
+ function draw(now){requestAnimationFrame(draw);if(run){slide.value=+slide.value+Math.max(0,now-stamp)/10;stamp=now;if(slide.value==1000)run=false;pose()}
  if(!dirty)return;dirty=false
  const r=zoom*Math.max(radius.y,Math.hypot(radius.x,radius.z)/Math.min(1,cam.aspect))*1.86
  cam.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(r).add(mid);cam.lookAt(mid);renderer.render(scene,cam)}
