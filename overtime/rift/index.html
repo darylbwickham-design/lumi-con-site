@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Overtime · Rift Studio</title>
+<title>Overtime · Rift Studio</title><style>@media(max-width:1050px){.compareLink{display:none}}</style><script>if(self!==parent&&location.search.includes('paired=1'))document.write('<style>header,footer,#labels,#keysHint,#lenses,#mixbox{display:none!important}main,canvas{height:100vh!important}</style>')</script>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--hot:#ffc06a;--line:#ffffff25;--ink:#edf3f7;--dim:#a6b4c1;--night:#101820;--mono:Consolas,monospace}
@@ -75,7 +75,7 @@ dialog button{background:#334352;border-radius:5px;padding:8px 18px}
 <body>
 <div id="loader"><i></i><strong>Rift Studio</strong><span id="progress">Preparing the Outpost</span></div>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32"><path d="m16 1 13 7v16l-13 7-13-7V8Z M3 8l13 8L29 8M16 16v15M10 12v10l6 4 6-4V12L16 8Z"/></svg><div><span>Overtime</span><select id="edition" aria-label="Switch Rift Studio preview" onchange="location.href=this.value+(this.value.includes('?')?'&':'?')+'v=23'"><option value="archive.html?model=launcher">Build 01</option><option value="core.html?build=2">Build 02</option><option value="core.html?build=3">Build 03</option><option value="core.html?build=4">Build 04</option><option value="core.html?build=5">Build 05</option><option value="core.html?build=6">Build 06</option><option value="core.html?build=7">Build 07</option><option value="core.html?build=8">Build 08</option><option value="core.html?build=9">Build 09</option><option value="core.html?build=10">Build 10</option><option value="studio-i.html?model=vault">Build 11</option><option value="studio-i.html?model=tidal">Build 12</option><option value="studio-i.html?model=vector">Build 13</option><option value="studio-ii.html?model=foundry">Build 14</option><option value="studio-ii.html?model=helix">Build 15</option><option value="studio-ii.html?model=lance">Build 16</option><option value="studio-iii.html">Build 17</option><option value="index.html?lance=1">Build 18</option><option value="index.html?lance=2">Build 19</option><option value="index.html?lance=3">Build 20</option><option value="index.html?lance=4">Build 21</option><option value="index.html?lance=5">Build 22 · Latest</option><optgroup label="Compare"><option value="studio-i.html">Builds 11–13</option><option value="studio-ii.html">Builds 14–16</option></optgroup></select></div><a class="artlink" href="development.html" title="Concept art and development archive">Archive ↗</a></div>
+<div class="brand"><svg viewBox="0 0 32 32"><path d="m16 1 13 7v16l-13 7-13-7V8Z M3 8l13 8L29 8M16 16v15M10 12v10l6 4 6-4V12L16 8Z"/></svg><div><span>Overtime</span><select id="edition" aria-label="Switch Rift Studio preview" onchange="location.href=this.value+(this.value.includes('?')?'&':'?')+'v=24'"><option value="archive.html?model=launcher">Build 01</option><option value="core.html?build=2">Build 02</option><option value="core.html?build=3">Build 03</option><option value="core.html?build=4">Build 04</option><option value="core.html?build=5">Build 05</option><option value="core.html?build=6">Build 06</option><option value="core.html?build=7">Build 07</option><option value="core.html?build=8">Build 08</option><option value="core.html?build=9">Build 09</option><option value="core.html?build=10">Build 10</option><option value="studio-i.html?model=vault">Build 11</option><option value="studio-i.html?model=tidal">Build 12</option><option value="studio-i.html?model=vector">Build 13</option><option value="studio-ii.html?model=foundry">Build 14</option><option value="studio-ii.html?model=helix">Build 15</option><option value="studio-ii.html?model=lance">Build 16</option><option value="studio-iii.html">Build 17</option><option value="index.html?lance=1">Build 18</option><option value="index.html?lance=2">Build 19</option><option value="index.html?lance=3">Build 20</option><option value="index.html?lance=4">Build 21</option><option value="index.html?lance=5">Build 22 · Latest</option><optgroup label="Compare"><option value="compare.html">Any builds</option><option value="studio-i.html">Builds 11–13</option><option value="studio-ii.html">Builds 14–16</option></optgroup></select></div><a class="artlink compareLink" href="compare.html">Compare</a><a class="artlink" href="development.html" title="Concept art and development archive">Archive ↗</a></div>
 <div class="cluster" id="modes"></div>
 <div class="tools"><button id="light" title="Change lighting (L)"></button><button class="hideSm" id="snap" title="Save view as PNG"></button><button id="full" title="Fullscreen"></button><button id="help" title="Controls (?)"></button></div>
 </header>
@@ -659,7 +659,7 @@ function camera(aspect,stage,t){
 function render(fast){
  const w=canvas.clientWidth,h=canvas.clientHeight
  if(!w||!h)return
- const mult=Math.min(devicePixelRatio||1,1.65,2600/w)
+ const mult=Math.min(devicePixelRatio||1,window.riftSync?1:1.65,2600/w)
  const W=Math.round(w*mult),H=Math.round(h*mult)
  if(W!==canvas.width||H!==canvas.height)renderer.setSize(W,H,false)
  const n=1,opening=!!level&&elapsed<4
@@ -708,7 +708,9 @@ $('progress').textContent='Lighting the assembly'
 bind()
 render(false)
 $('loader').hidden=true
-requestAnimationFrame(tick)
+if(self!==parent&&location.search.includes('paired=1')){
+ window.riftSync=(n,t,moving,a,e,z,x,y)=>{level=n;elapsed=t*durations[n];angle=a;elev=e;zoom=z;dx=x*Math.max(15,stageH[n]);dy=y*Math.max(15,stageH[n]);render(moving)}
+}else requestAnimationFrame(tick)
 
 })().catch(e=>{console.error(e);document.getElementById('loader').hidden=false;document.getElementById('progress').textContent='This view requires WebGL 2 in a recent desktop browser. '+e.message})
 </script>
