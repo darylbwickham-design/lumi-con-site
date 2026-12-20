@@ -75,7 +75,7 @@ dialog button{background:#334352;border-radius:5px;padding:8px 18px}
 <body>
 <div id="loader"><i></i><strong>Rift Studio</strong><span id="progress">Preparing the Outpost</span></div>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32"><path d="m16 1 13 7v16l-13 7-13-7V8Z M3 8l13 8L29 8M16 16v15M10 12v10l6 4 6-4V12L16 8Z"/></svg><div><span>Overtime</span><select aria-label="Switch Rift Studio preview" style="background:#151e24;color:#ffbc67;border:1px solid #605443;border-radius:4px;font:bold 14px sans-serif;padding:3px;cursor:pointer" onchange="location.href=this.value"><option value="studio-i.html" selected>Rift Studio I</option><option value="studio-ii.html">Rift Studio II</option><option value="index.html">Rift Studio III</option></select></div></div>
+<div class="brand"><svg viewBox="0 0 32 32"><path d="m16 1 13 7v16l-13 7-13-7V8Z M3 8l13 8L29 8M16 16v15M10 12v10l6 4 6-4V12L16 8Z"/></svg><div><span>Overtime</span><select id="edition" aria-label="Switch Rift Studio preview" onchange="location.href=this.value"><option value="./">8.2.1 · Lance V</option><option value="?lance=4">Lance IV</option><option value="?lance=3">Lance III</option><option value="?lance=2">Lance II</option><option value="?lance=1">Lance I</option><option value="studio-iii.html">Rift Studio III</option><option value="studio-ii.html">Rift Studio II</option><option value="studio-i.html" selected>Rift Studio I</option></select></div></div>
 <div class="cluster" id="modes"></div>
 <div class="tools"><button id="light" title="Change lighting (L)"></button><button class="hideSm" id="snap" title="Save view as PNG"></button><button id="full" title="Fullscreen"></button><button id="help" title="Controls (?)"></button></div>
 </header>
