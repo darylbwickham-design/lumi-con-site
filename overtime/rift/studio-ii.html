@@ -71,11 +71,11 @@ dialog button{background:#334352;border-radius:5px;padding:8px 18px}
 @media(max-width:1100px){#keysHint,.optional{display:none}footer{grid-template-columns:190px 1fr auto;gap:8px 14px;padding:12px 16px}#stages button{padding:7px 5px}header{gap:7px;padding:0 12px}.tools{gap:1px}.cluster button{padding:7px 9px}}
 @media(max-width:820px),(max-height:600px){header{height:49px}.brand svg,.tools .hideSm,.nameplate small,#stages span,#keysHint,.optional,.nameplate svg{display:none}footer{grid-template-columns:1fr 1fr;gap:7px;padding:9px 12px}#stages{grid-column:2}#current{font-size:15px}#stages button{align-items:center}#timeline{grid-row:3;grid-column:1/3}.row.last{justify-self:end}.nameplate{margin:8px;gap:6px}.nameplate em{font-size:16px}.nameplate b{width:28px;height:28px}#lenses{bottom:6px}#mixbox{top:55px;max-height:calc(100% - 100px)}}
 @media(max-width:620px){.brand,.tools .tiny,.cluster button svg,#stages button span,.nameplate b{display:none}#lenses button{padding:6px;font-size:10px}#run{font-size:12px;padding:4px}#lenses{gap:0}.ctrl button{padding:6px}#current{font-size:13px}.nameplate em{font-size:14px}}
-</style></head>
+</style><style>@media(max-width:620px){.brand{display:flex!important}.brand span{display:none}#edition{max-width:36vw}}</style></head>
 <body>
 <div id="loader"><i></i><strong>Rift Studio II</strong><span id="progress">Preparing the Outpost</span></div>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32"><path d="m16 1 13 7v16l-13 7-13-7V8Z M3 8l13 8L29 8M16 16v15M10 12v10l6 4 6-4V12L16 8Z"/></svg><div><span>Overtime</span><select id="edition" aria-label="Switch Rift Studio preview" onchange="location.href=this.value"><option value="./">8.2.1 · Lance V</option><option value="?lance=4">Lance IV</option><option value="?lance=3">Lance III</option><option value="?lance=2">Lance II</option><option value="?lance=1">Lance I</option><option value="studio-iii.html">Rift Studio III</option><option value="studio-ii.html" selected>Rift Studio II</option><option value="studio-i.html">Rift Studio I</option></select></div></div>
+<div class="brand"><svg viewBox="0 0 32 32"><path d="m16 1 13 7v16l-13 7-13-7V8Z M3 8l13 8L29 8M16 16v15M10 12v10l6 4 6-4V12L16 8Z"/></svg><div><span>Overtime</span><select id="edition" aria-label="Switch Rift Studio preview" onchange="location.href=this.value"><optgroup label="Unreal builds"><option value="./">8.2.1 · Lance V</option><option value="?lance=4">Lance IV</option><option value="?lance=3">Lance III</option><option value="?lance=2">Lance II</option><option value="?lance=1">Lance I</option></optgroup><optgroup label="Concepts"><option value="studio-iii.html">Articulated Lance</option><option value="studio-i.html?model=vault">Vault</option><option value="studio-i.html?model=tidal">Tidal</option><option value="studio-i.html?model=vector">Vector</option><option value="studio-ii.html?model=foundry">Foundry</option><option value="studio-ii.html?model=helix">Helix</option><option value="studio-ii.html?model=lance">Lance</option></optgroup><optgroup label="Compare and mix"><option value="studio-i.html">Studio I</option><option value="studio-ii.html" selected>Studio II</option></optgroup><optgroup label="Early studies"><option value="archive.html?model=launcher">Original launcher</option><option value="archive.html?model=induction">Induction column</option><option value="archive.html?model=reel">Induction · game footage</option><option value="archive.html?model=art">Concept plates</option></optgroup></select></div></div>
 <div class="cluster" id="modes"></div>
 <div class="tools"><button id="light" title="Change lighting (L)"></button><button class="hideSm" id="snap" title="Save view as PNG"></button><button id="full" title="Fullscreen"></button><button id="help" title="Controls (?)"></button></div>
 </header>
@@ -282925,7 +282925,9 @@ const brief=['Side-loading cannon','Segmented accelerator','Split launch rails']
 const durations=[0,22,22,22,30,30,40,40,46]
 const modeNames=['Compare','Foundry','Helix','Lance','Mix']
 const stageH=[12,5,7,10,16,34,96,175,320]
-let mode=0,level=8,elapsed=46,direction=1,playing=false,auto=false,lens=0,angle=.54,elev=.196,zoom=1,dy=0,dx=0,night=false
+const directModel=names.findIndex(x=>x.toLowerCase()===new URLSearchParams(location.search).get('model'))+1
+if(directModel)document.getElementById('edition').value=location.pathname.split('/').pop()+'?model='+names[directModel-1].toLowerCase()
+let mode=directModel,level=8,elapsed=46,direction=1,playing=false,auto=false,lens=0,angle=.54,elev=.196,zoom=1,dy=0,dx=0,night=false
 let prevTS=0,needs=true,activeUntil=0,pulseAt=-1e9,quiet=true,revision=0
 let mix=[0,0,1,2]
 try{const pref=JSON.parse(localStorage.getItem('rift-mix-v2'));if(pref?.length===4&&pref.every(n=>[0,1,2].includes(n)))mix=pref}catch{}
@@ -282952,7 +282954,11 @@ function updateModes(){
  }
  dirty()
 }
-function changeMode(n){mode=n;updateModes()}
+function changeMode(n){mode=n;
+const link=location.pathname.split('/').pop()+(names[n-1]?'?model='+names[n-1].toLowerCase():'')
+history.replaceState(null,'',link)
+document.getElementById('edition').value=link;
+updateModes()}
 function choices(){
  $('choices').replaceChildren()
  for(const [i,title] of frameTitles.entries()){
