@@ -593692,7 +593692,30 @@ function bind(){
 }
 let lastSpan=0
 const target=new T.Vector3()
+let comparisonCamera = null
 function camera(aspect,stage,t){
+ if(comparisonCamera){
+  const shared = comparisonCamera
+  target.fromArray(shared.target)
+  view.position.fromArray(shared.position)
+  view.fov = shared.fov
+  view.aspect = shared.aspect
+  view.near = shared.near
+  view.far = shared.far
+  view.lookAt(target)
+  view.updateProjectionMatrix()
+  view.updateMatrixWorld()
+  sunCam.position.copy(target).addScaledVector(light,620)
+  const range = Math.max(8,shared.span*.72)
+  sunCam.left = sunCam.bottom = -range
+  sunCam.right = sunCam.top = range
+  sunCam.lookAt(target)
+  sunCam.updateProjectionMatrix()
+  sunCam.updateMatrixWorld()
+  sunVP.multiplyMatrices(sunCam.projectionMatrix,sunCam.matrixWorldInverse)
+  uniforms.span.value = lastSpan = shared.span
+  return
+ }
  const top=stageH[stage],last=stageH[Math.max(0,stage-1)]
  const blend=stage&&level===stage?ramp(t,.015,stage>=6?.94:.84):1
  const rise=stage<=1?top:lerp(last,top,blend)
@@ -593773,7 +593796,13 @@ bind()
 render(false)
 $('loader').hidden=true
 if(self!==parent&&location.search.includes('paired=1')){
- window.riftSync=(n,t,moving,a,e,z,x,y)=>{level=n;elapsed=t*durations[n];angle=a;elev=e;zoom=z;dx=x*Math.max(15,stageH[n]);dy=y*Math.max(15,stageH[n]);render(moving)}
+ window.riftStageHeights = stageH
+ window.riftSync = (stage, progress, moving, cameraState) => {
+  level = stage
+  elapsed = progress * durations[stage]
+  comparisonCamera = cameraState
+  render(moving)
+ }
 }else requestAnimationFrame(tick)
 
 })().catch(e=>{console.error(e);document.getElementById('loader').hidden=false;document.getElementById('progress').textContent='This view requires WebGL 2 in a recent desktop browser. '+e.message})

@@ -49,10 +49,20 @@ if(key==='art'||key==='reel')location.replace('development.html'+(key==='reel'?'
  const r=zoom*Math.max(radius.y,Math.hypot(radius.x,radius.z)/Math.min(1,cam.aspect))*1.86
  cam.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(r).add(mid);cam.lookAt(mid);renderer.render(scene,cam)}
  if(self!==parent&&location.search.includes('paired=1')){
- window.riftSync=(n,t,moving,a,e,z,x,y)=>{if(stage!==n)load(n);slide.value=t*1000;pose();yaw=a;pitch=e;zoom=z
- cam.position.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(z*Math.max(radius.y,Math.hypot(radius.x,radius.z)/Math.min(1,cam.aspect))*1.86).add(mid)
- const aim=mid.clone().add(new T.Vector3(x*Math.cos(a),y,-x*Math.sin(a)).multiplyScalar(radius.length()))
- cam.position.add(aim.clone().sub(mid));cam.lookAt(aim);renderer.render(scene,cam)}
+ window.riftStageHeights = M.spec.stages.map((stage,i) => Math.max(12,stage[2]))
+ window.riftSync = (phase, progress, moving, cameraState) => {
+  if(stage!==phase)load(phase)
+  slide.value = progress*1000
+  pose()
+  cam.position.fromArray(cameraState.position)
+  cam.fov = cameraState.fov
+  cam.aspect = cameraState.aspect
+  cam.near = cameraState.near
+  cam.far = cameraState.far
+  cam.lookAt(...cameraState.target)
+  cam.updateProjectionMatrix()
+  renderer.render(scene,cam)
+ }
  }else requestAnimationFrame(draw)
 }
 </script>

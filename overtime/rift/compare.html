@@ -1,9 +1,10 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Overtime · Compare builds</title>
-<style>*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#0c131a;color:#edf5ff;font:14px system-ui}header,footer,nav{display:flex;gap:8px;align-items:center;padding:10px 14px}a,b{color:#ffb560;text-decoration:none}b{letter-spacing:2px;margin-right:auto}main{flex:1;display:flex;min-height:0;touch-action:none;cursor:grab}section{flex:1;position:relative;border:1px solid #33404a;min-width:0}iframe{width:100%;height:100%;position:absolute;border:0;pointer-events:none}button,select{border:1px solid #354352;background:#192632;color:inherit;border-radius:6px;font:inherit;padding:8px;cursor:pointer}button:hover,button.active{color:#101920;background:#ffb560}section select{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:95%;color:#ffbd76}nav button,input{flex:1;min-width:0;accent-color:#ffad55}span{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);color:white;background:#111c;padding:6px}small{color:#a9bac7}output{font-variant-numeric:tabular-nums}footer{padding-top:0}@media(max-width:900px){small,nav em,b{display:none}button,select{padding:5px}header,footer,nav{padding:6px;gap:3px;flex-wrap:wrap}body{font-size:12px}}em{font-style:normal}</style>
-<header><a href="./?v=24">← Viewer</a><b>RIFT / COMPARE</b><small>Drag to orbit · Shift to pan · Scroll to zoom</small><button id="reset">Fit all</button><button id="two">2 views</button><button id="three">3 views</button></header>
+<style>*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#0c131a;color:#edf5ff;font:14px system-ui}header,footer,nav{display:flex;gap:8px;align-items:center;padding:10px 14px}a,b{color:#ffb560;text-decoration:none}b{letter-spacing:2px;margin-right:auto}main{flex:1;display:flex;min-height:0;touch-action:none;cursor:grab}section{flex:1;position:relative;border:1px solid #33404a;min-width:0}iframe{width:100%;height:calc(100% - 54px);top:54px;position:absolute;border:0;pointer-events:none}button,select{border:1px solid #354352;background:#192632;color:inherit;border-radius:6px;font:inherit;padding:8px;cursor:pointer}button:hover,button.active{color:#101920;background:#ffb560}section select{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:95%;color:#ffbd76}nav button,input{flex:1;min-width:0;accent-color:#ffad55}span{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);color:white;background:#111c;padding:6px}small{color:#a9bac7}output{font-variant-numeric:tabular-nums}footer{padding-top:0}@media(max-width:900px){small,nav em,b{display:none}button,select{padding:5px}header,footer,nav{padding:6px;gap:3px;flex-wrap:wrap}body{font-size:12px}}em{font-style:normal}</style>
+<header><a href="./?v=25">← Viewer</a><b>RIFT / COMPARE</b><small>Drag to orbit · Shift to pan · Scroll to zoom</small><button id="reset">Fit all</button><button id="two">2 views</button><button id="three">3 views</button></header>
 <main></main><nav></nav>
 <footer><button id="all">Play all</button><button id="play">Play</button><button id="again">Replay stage</button><input type="range" min="0" max="10000" aria-label="Timeline"><output></output><select aria-label="Speed" id="speed"><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></footer>
-<script>
+<script type="module">
+import { fitComparisonCamera } from "./compare-camera.js?v=25"
 const urls=["archive.html?model=launcher", "core.html?build=2", "core.html?build=3", "core.html?build=4", "core.html?build=5", "core.html?build=6", "core.html?build=7", "core.html?build=8", "core.html?build=9", "core.html?build=10", "studio-i.html?model=vault", "studio-i.html?model=tidal", "studio-i.html?model=vector", "studio-ii.html?model=foundry", "studio-ii.html?model=helix", "studio-ii.html?model=lance", "studio-iii.html", "index.html?lance=1", "index.html?lance=2", "index.html?lance=3", "index.html?lance=4", "index.html?lance=5"],$=q=>document.querySelector(q),main=$('main'),slider=$('input'),dur=[0,22,22,22,30,30,40,40,46]
 let ids=new URLSearchParams(location.search).get('builds')?.split(',').map(Number)
 if(!ids||![2,3].includes(ids.length)||ids.some(n=>!urls[n-1]))ids=[8,17,22]
@@ -12,7 +13,7 @@ function mark(){dirty=true;settle=performance.now()+180}
 function fit(){a=.52;e=level<4?.42:.19;z=1;x=y=0;mark()}
 function setView(i){
  const s=main.children[i],u=urls[ids[i]-1],f=document.createElement('iframe')
- f.title='Build '+ids[i];f.src=u+(u.includes('?')?'&':'?')+'paired=1&v=24'
+ f.title='Build '+ids[i];f.src=u+(u.includes('?')?'&':'?')+'paired=1&v=25'
  s.querySelector('iframe')?.remove();s.prepend(f);s.querySelector('span').hidden=false
  ready=false;mark();history.replaceState(null,'','?builds='+ids.join(','))
 }
@@ -45,13 +46,18 @@ onresize=mark
 function frame(now){
  requestAnimationFrame(frame)
  const dt=Math.min(.15,(now-last)/1000);last=now
- const panes=[...main.children],fs=panes.map(s=>s.firstChild.contentWindow.riftSync)
- if(!ready){if(!fs.every(Boolean))return;ready=true;panes.forEach(s=>s.querySelector('span').hidden=true);mark()}
+ const panes = [...main.children]
+ const views = panes.map(pane => pane.firstChild.contentWindow)
+ const renderers = views.map(view => view.riftSync)
+ if(!ready){if(!renderers.every(Boolean))return;ready=true;panes.forEach(s=>s.querySelector('span').hidden=true);mark()}
  if(run){t+=dt*$('#speed').value/dur[level];if(t>=1){if(auto&&level<8){level++;t=0}else{run=false;t=1}}dirty=true}
  if(!dirty&&(!settle||now<settle))return
  const fast=run||now<settle;if(!fast)settle=0
  dirty=false
- fs.forEach(f=>f(level,t,fast,a,e,z*1.19,x,y))
+ const aspect = Math.min(...panes.map(pane => pane.firstChild.clientWidth / pane.firstChild.clientHeight))
+ const height = Math.max(...views.map(view => view.riftStageHeights[level]))
+ const camera = fitComparisonCamera({ phase: level, height, aspect, yaw: a, pitch: e, zoom: z, panX: x, panY: y })
+ renderers.forEach(render => render(level, t, fast, camera))
  slider.value=t*10000;slider.disabled=!level;$('#play').textContent=run?'Pause':'Play';$('output').textContent=(t*dur[level]).toFixed(1)+' / '+dur[level+'']+'s'
  Array.from($('nav').children).forEach((b,i)=>b.className=i===level?'active':'')
 }
