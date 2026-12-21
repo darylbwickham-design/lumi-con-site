@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Mod Inspector · Release lookup</title>
+<style>
+body{background:#eef2f3;color:#162b38;font:16px/1.6 system-ui;margin:0}main{max-width:660px;margin:9vh auto;padding:24px}section{background:white;padding:clamp(20px,5vw,40px);border-radius:8px;border-top:5px solid #ef842c;box-shadow:0 12px 40px #15334512}small{font-weight:750;letter-spacing:2px;color:#905018}h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:18px 0}input{width:100%;font:inherit}input::file-selector-button{background:#173545;color:white;font:inherit;padding:10px 16px;border:0;border-radius:5px;cursor:pointer;margin:8px 14px 8px 0}progress{width:100%;accent-color:#157069}code{overflow-wrap:anywhere;font-size:13px}aside{padding:18px 0;color:#435765}strong{display:block;margin-top:18px}
+</style><main><section><small>SATISFACTORY / PUBLIC TEST</small>
+<h1>Check a mod release</h1>
+<p>Choose a ZIP or SMOD to compare its fingerprint with the Overtime 8.2.1 release report. The file stays on this device. Nothing is extracted or uploaded.</p>
+<input type="file" id="file" aria-label="Choose mod archive" accept=".zip,.smod">
+<progress id="meter" max="1" value="0"></progress>
+<div role="status"><strong id="status">Waiting for a file</strong><p id="detail"></p></div>
+<code id="digest"></code>
+<details style="margin-top:20px"><summary style="cursor:pointer">Compare with a publisher's SHA-256</summary>
+<p>For any mod, paste the checksum for the exact download from a trusted source.</p>
+<input id="expected" placeholder="64 hexadecimal characters" style="box-sizing:border-box;padding:8px" maxlength="128" autocomplete="off" spellcheck="false" aria-label="Expected SHA-256">
+<p role="status" id="comparison"></p></details></section><aside>Fingerprint lookup only · No new malware scan runs on this page. An SMM repack can have a different fingerprint. A match identifies a file and does not guarantee safety.</aside></main>
+<script src="sha256.umd.min.js"></script><script src="lookup.js"></script></html>
